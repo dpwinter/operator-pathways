@@ -1,0 +1,30 @@
+"""Fig. 5: learned feature and dominant class-level pathways of the Dataset III classifier.
+Writes figures/fig_dataset3.pdf."""
+from _common import FIGURES, STEP, plotstyle, results, spectrum_dict
+
+res = results("dataset_III")
+
+
+def node(classes, gens, k):
+    """Nodes near the readout are single operators (Y_0) or mirror pairs; later nodes are encoding classes."""
+    if k == 0:
+        return "$Y_0$"
+    if gens[:k] == ["ZZ"]:
+        return r"$X_0Z_{\pm1}$"
+    if gens[:k] == ["XX"]:
+        return r"$Z_0X_{\pm1}$"
+    return "$" + classes[k] + "$"
+
+
+paths = [dict(nodes=[node(p["classes"], p["gens"], k) for k in range(len(p["classes"]))],
+              steps=[STEP[g] for g in p["gens"]], value=p["value"]) for p in res["class_pathways"]["figure"]]
+
+plotstyle.setup()
+fig, ax = plotstyle.figure_pt(504.0, 160.56)
+plotstyle.spectrum(plotstyle.axes_pt(fig, 30.24, 30.24, 110.88, 114.48), spectrum_dict(res), (3, -3),
+                   include_constant=False, step=0.05)
+plotstyle.pathway_tree(ax, paths, xcols=[187.92, 246.96, 307.72, 366.72, 424.08], ytop=123.48, ybot=19.80,
+                       box_left=463.68, box_width=33.12, target=r"$3n_x^2n_y-n_y^3$")
+plotstyle.panel_label(fig, 1.44, 149.715, "(a)")
+plotstyle.panel_label(fig, 159.12, 149.715, "(b)")
+plotstyle.save(fig, FIGURES / "fig_dataset3.pdf")

@@ -1,0 +1,70 @@
+{
+  "name": "Dataset I",
+  "N": 6,
+  "T": 1.0,
+  "readout": {
+    "X0": 0.5
+  },
+  "bias": -0.1081,
+  "target": [
+    1,
+    0
+  ],
+  "hamiltonian": {
+    "X": {
+      "coef": 0.32,
+      "term": {
+        "X0": 1
+      }
+    },
+    "Z": {
+      "coef": 0.9,
+      "term": {
+        "Z0": 1
+      }
+    },
+    "XX": {
+      "coef": -0.38,
+      "term": {
+        "X0X1": 1
+      }
+    },
+    "YY": {
+      "coef": -0.26,
+      "term": {
+        "Y0Y1": 1
+      }
+    },
+    "ZZ": {
+      "coef": -1.08,
+      "term": {
+        "Z0Z1": 1
+      }
+    }
+  },
+  "jumps": [
+    {
+      "X0": 0.27,
+      "Y0": [
+        -0.43,
+        -0.17
+      ],
+      "Z0": [
+        0.38,
+        -0.64
+      ]
+    }
+  ],
+  "meta": {
+    "task": "y = sgn(n_z)",
+    "parameters": "rounded values printed in Appendix D (Eqs. D5-D8)",
+    "jump_amplitudes": {
+      "a6": "X0",
+      "a7": "Re Y0",
+      "a8": "Im Y0",
+      "a9": "Re Z0",
+      "a10": "Im Z0"
+    },
+    "jump_operator": "J_i = a6 X_i + (a7 + i a8) Y_i + (a9 + i a10) Z_i, one per site"
+  }
+}

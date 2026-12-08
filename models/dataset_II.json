@@ -1,0 +1,64 @@
+{
+  "name": "Dataset II",
+  "N": 6,
+  "T": 1.0,
+  "readout": {
+    "X0": 0.5
+  },
+  "bias": -0.00625,
+  "target": [
+    2,
+    -1
+  ],
+  "hamiltonian": {
+    "X": {
+      "coef": -0.05,
+      "term": {
+        "X0": 1
+      }
+    },
+    "XX": {
+      "coef": -1.06,
+      "term": {
+        "X0X1": 1
+      }
+    },
+    "YY": {
+      "coef": -0.55,
+      "term": {
+        "Y0Y1": 1
+      }
+    },
+    "ZZ": {
+      "coef": -1.33,
+      "term": {
+        "Z0Z1": 1
+      }
+    }
+  },
+  "jumps": [
+    {
+      "X1": 0.01,
+      "Z1": -0.4,
+      "X0X1": -0.07,
+      "X0Y1": -0.55,
+      "X0Z1": -0.04,
+      "Y0X1": 0.26,
+      "Z0X1": -0.03
+    }
+  ],
+  "meta": {
+    "task": "y = sgn(n_y n_z)",
+    "parameters": "rounded values printed in Appendix D",
+    "jump_amplitudes": {
+      "b5": "X1",
+      "b6": "Z1",
+      "b7": "X0X1",
+      "b8": "X0Y1",
+      "b9": "X0Z1",
+      "b10": "Y0X1",
+      "b11": "Z0X1"
+    },
+    "jump_operator": "J_i = b5 X_{i+1} + b6 Z_{i+1} + b7 X_iX_{i+1} + b8 X_iY_{i+1} + b9 X_iZ_{i+1} + b10 Y_iX_{i+1} + b11 Z_iX_{i+1}, one per bond"
+  }
+}

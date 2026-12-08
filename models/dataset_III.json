@@ -1,0 +1,38 @@
+{
+  "name": "Dataset III",
+  "N": 6,
+  "T": 2.0,
+  "readout": {
+    "Y0": 0.5
+  },
+  "bias": 0.00089,
+  "target": [
+    3,
+    -3
+  ],
+  "hamiltonian": {
+    "XX": {
+      "coef": -0.18,
+      "term": {
+        "X0X1": 1
+      }
+    },
+    "YY": {
+      "coef": 0.528,
+      "term": {
+        "Y0Y1": 1
+      }
+    },
+    "ZZ": {
+      "coef": 0.693,
+      "term": {
+        "Z0Z1": 1
+      }
+    }
+  },
+  "jumps": [],
+  "meta": {
+    "task": "y = sgn(sin 3 phi)",
+    "parameters": "rounded values printed in Appendix D; reproduce/train_dataset_III.py retrains the model"
+  }
+}
