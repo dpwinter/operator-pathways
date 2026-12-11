@@ -65,15 +65,23 @@ log("short-time")
 res = pw.class_pathways(fam, a0, w, B.class_id, T, tau=0.005, nt=201)
 comp = sorted(res.complete, key=lambda p: -abs(p["value"]))
 plist = [dict(classes=[cl(k) for k in p["seq"]], gens=p["gens"], value=p["value"] / c) for p in comp]
+# display criterion (Appendix D): all complete class-level pathways with |C| >= 0.1 |c_{3,-3}|, here eight pathways,
+# listed in the row order of Fig. 5(b) / Fig. S1
+THRESH = 0.10
 FIG5 = [(["ZZ", "YY"], "x^2y"), (["ZZ", "ZZ", "YY", "YY"], "x^2y"), (["ZZ", "ZZ", "YY", "YY"], "x^2y^3"),
-        (["ZZ", "ZZ", "YY", "ZZ"], "x^2y"), (["ZZ", "XX"], "x^2y"), (["XX", "YY"], "x^2y")]
-shown = [next(p for p in plist if p["gens"] == g and p["classes"][-1] == t) for g, t in FIG5]   # largest match
-out["class_pathways"] = dict(search=res.summary(), tau=0.005, all=plist, figure=shown,
+        (["ZZ", "ZZ", "YY", "ZZ"], "x^2y"), (["ZZ", "YY", "YY", "ZZ"], "x^2y"), (["ZZ", "YY", "YY", "YY"], "x^2y"),
+        (["ZZ", "XX"], "x^2y"), (["XX", "YY"], "x^2y")]
+selected = [p for p in plist if abs(p["value"]) >= THRESH]
+rank = lambda p: next(i for i, (g, t) in enumerate(FIG5) if p["gens"] == g and p["classes"][-1] == t)
+assert len(selected) == len(FIG5) and all(any(p["gens"] == g and p["classes"][-1] == t for p in selected)
+                                          for g, t in FIG5), "display criterion no longer selects the Fig. 5 pathways"
+shown = sorted(selected, key=rank)
+out["class_pathways"] = dict(search=res.summary(), tau=0.005, all=plist, figure=shown, display_threshold=THRESH,
                              figure_total=sum(p["value"] for p in shown),
                              two_transition_total=sum(p["value"] for p in shown if len(p["gens"]) == 2))
 log("class pathways")
 
-# operator-entry refinement of the six displayed class pathways (Fig. S1)
+# operator-entry refinement of the eight displayed class pathways (Fig. S1)
 grp = lambda i: max(i, B.mirror(i))
 site_sum = lambda s: sum(int(x) for x in re.findall(r"-?\d+", s))
 lab = lambda rows: "/".join(sorted({B.label(i) for i in rows}, key=lambda s: (len(s), site_sum(s), s)))

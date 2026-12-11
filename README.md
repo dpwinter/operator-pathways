@@ -74,8 +74,8 @@ operator-pathways/
 ## Reproducing the paper
 
 ```bash
-python reproduce/run_all.py           # all results, comparison with the paper and all figures (~15 min)
-python reproduce/run_all.py --full    # additionally the long pathway searches of Appendix D F (~30 min more)
+python reproduce/run_all.py           # all results, comparison with the paper and all figures (~35 min)
+python reproduce/run_all.py --full    # additionally the long pathway searches of Appendix D F (~20 min more)
 pytest                                # tests (~2 min; pytest -m "not slow" skips the pathway searches)
 ```
 
@@ -86,9 +86,9 @@ Single steps can be run separately:
 | `reproduce/train_dataset_III.py` | retraining of the Dataset III classifier (App. D C) | `results/train_dataset_III.json` | 10 s |
 | `reproduce/dataset_I.py [--bounds]` | Sec. III A, Apps. D E–G | `results/dataset_I.json` | 1 min (+15 min) |
 | `reproduce/dataset_II.py [--fine]` | Sec. III B, Apps. D E–G | `results/dataset_II.json` | 2 min (+4 min) |
-| `reproduce/dataset_III.py [--unrounded]` | Sec. III C, Apps. B E, D F–G (`--unrounded`: retrained couplings before rounding) | `results/dataset_III.json` | 8 min |
+| `reproduce/dataset_III.py [--unrounded]` | Sec. III C, Apps. B E, D F–G (`--unrounded`: retrained couplings before rounding) | `results/dataset_III[_unrounded].json` | 12 min |
 | `reproduce/compare_to_paper.py` | all quoted numbers vs. results | `results/paper_comparison.md` | – |
-| `plotting/make_all.py` | all figures | `figures/*.pdf` | 30 s |
+| `plotting/make_all.py [--unrounded]` | all figures (`--unrounded`: Dataset III figures from the unrounded couplings) | `figures/*.pdf` | 30 s |
 
 \*on two CPU cores.
 
@@ -100,6 +100,12 @@ Single steps can be run separately:
 | Fig. 4 | `plotting/fig4_dataset2.py` | `figures/fig_dataset2.pdf` |
 | Fig. 5 | `plotting/fig5_dataset3.py` | `figures/fig_dataset3.pdf` |
 | Fig. S1 | `plotting/figS1_refinement.py` | `figures/fig_ds3_operator_refinement.pdf` |
+
+Fig. 5(b) shows all class-level pathways with |C| ≥ 0.1 |c_{3,−3}| (eight pathways, 83% of c_{3,−3}), the same
+display criterion as for Datasets I and II; Fig. S1 resolves the entry operators of these eight pathways. The figures
+in `figures/` were drawn with `python plotting/make_all.py --unrounded`; Fig. 5 is then identical to the paper figure.
+With the rounded couplings, the Dataset III values change in the last digit and, in Fig. S1, two nearly equal
+contributions (2.64% and 2.62%) of the ZZ–ZZ–YY–YY → x²y³ pathway swap order.
 
 ## Models
 

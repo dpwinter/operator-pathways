@@ -1,7 +1,17 @@
-"""Fig. S1: operator-entry refinement of the six class-level pathways of Fig. 5(b) (Appendix B E).
+"""Fig. S1: operator-entry refinement of the eight class-level pathways of Fig. 5(b) (Appendix B).
 
-Grey boxes contain the Pauli operators (mirror pairs) through which the signal first enters each encoding class;
-entries below 2% of c_{3,-3} are grouped as "other (n)". Writes figures/fig_ds3_operator_refinement.pdf."""
+Grey boxes contain the Pauli operators (mirror pairs) through which the signal first enters each encoding class.
+Display criterion: for every class-level pathway, the refined contributions (one per sequence of entry operators,
+mirror pairs combined, resolved down to 1e-5 |c|) with |C| >= 3% |c_{3,-3}| are shown; if none reaches 3%, the largest
+one is shown. In each target box, "other (n)" gives the number n of omitted refined contributions and their summed
+signed value, so that every target box adds up to its class-level pathway weight. In intermediate boxes, "other (n)"
+counts the entry operators (mirror groups) that occur only in omitted contributions.
+Writes figures/fig_ds3_operator_refinement.pdf.
+
+Usage: python plotting/figS1_refinement.py [--unrounded]   (--unrounded: from results/dataset_III_unrounded.json, as in
+the paper; with the rounded couplings the two largest pieces of the ZZ-ZZ-YY-YY -> x^2y^3 pathway, 2.64% and 2.62%,
+swap order, so a different operator is displayed in that box. Mirror pairs are labelled by a deterministic
+representative, which can differ from the paper figure without changing the set of operators.)"""
 import re
 
 import numpy as np
@@ -13,7 +23,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 plotstyle.setup()
 plt.rcParams.update({"font.size": 7})
-CUT, SHARE, ALIGN = 0.02, 1, False
+CUT, SHARE, ALIGN = 0.03, 1, False
 REF = results("dataset_III")["refinement"]
 FS, FSL = 6.3, 6.1
 
@@ -33,6 +43,8 @@ for p in REF:
     shown = [x for x in p["pieces"] if abs(x["value"]) >= CUT and not any(e.startswith("<rest") for e in x["entries"])]
     shown.sort(key=lambda x: -abs(x["value"]))
     real = [x for x in p["pieces"] if not any(e.startswith("<rest") for e in x["entries"])]
+    if not shown:                                # keep every pathway traceable: show at least its largest piece
+        shown = [max(real, key=lambda x: abs(x["value"]))]
     omitted = {}                                 # depth -> number of entry operators (mirror groups) not displayed
     for k in range(2, len(p["classes"]) - 1):
         allk = {x["entries"][k] for x in real}
@@ -148,7 +160,7 @@ def draw(groups, fname):
             c = cedges.setdefault(ce, dict(g=g, best=None))
             if c['best'] is None or n['w'] > c['best'][0]: c['best'] = (n['w'], xa, ya, xc, yc)
         for ce, c in cedges.items():
-            _, xa, ya, xc, yc = c['best']; f = 0.5 if abs(yc - ya) < 1e-6 else 0.42
+            _, xa, ya, xc, yc = c['best']; f = 0.5 if abs(yc - ya) < 1e-6 else (0.42 if abs(yc - ya) < 60 else 0.78)   # long steep edges: label near the target box
             ax.text(xa + f * (xc - xa), ya + f * (yc - ya), f'${c["g"]}$', ha='center', va='center', fontsize=FS, zorder=5,
                     bbox=dict(boxstyle='square,pad=0.08', fc='white', ec='none'))
         # values
@@ -168,4 +180,4 @@ def draw(groups, fname):
     plotstyle.save(fig, FIGURES / fname)
 
 
-draw([[0, 4, 1, 2, 3, 5]], "fig_ds3_operator_refinement.pdf")
+draw([list(range(len(paths)))], "fig_ds3_operator_refinement.pdf")

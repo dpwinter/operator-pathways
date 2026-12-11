@@ -79,9 +79,10 @@ def spectrum(ax, spec: dict, target, n: int = 10, include_constant: bool = True,
 
 
 # ============================================================================================= pathway trees
-def lw_of(w: float) -> float:
-    """Arrow width (points) from the absolute contribution (fraction of c_alpha), capped at 3 pt."""
-    return min(3.0, 0.4 + 2.2 * w)
+def lw_of(w: float, cap: float | None = 3.0) -> float:
+    """Arrow width (points) from the absolute contribution (fraction of c_alpha), capped at ``cap`` pt (None: no cap)."""
+    lw = 0.4 + 2.2 * w
+    return lw if cap is None else min(cap, lw)
 
 
 def _ms_of(lw: float) -> float:
@@ -103,8 +104,12 @@ def arrow(ax, x0, y0, x1, y1, lw, negative=False, z=2):
                                  shrinkA=0, shrinkB=0, zorder=z, capstyle="round" if negative else "butt"))
 
 
-def _layout(paths):
-    """Prefix tree of (node, step) sequences in first-appearance order; leaves are the given pathways."""
+def _layout(paths, order: str = "first"):
+    """Prefix tree of (node, step) sequences; leaves are the given pathways.
+
+    ``order="first"``: children in first-appearance order. ``order="spread"``: the pathway ending at this node with the
+    largest signed weight first, then the subtrees by decreasing absolute weight, then the remaining pathways ending here
+    in decreasing signed weight (Fig. 5)."""
     rows, pos, edges = [], {}, []
 
     def kids(prefix):
@@ -117,7 +122,12 @@ def _layout(paths):
                 out[key + (("#", k),)] = abs(p["value"])
             else:
                 out[key] = out.get(key, 0.0) + abs(p["value"])
-        return list(out.items())
+        if order == "first":
+            return list(out.items())
+        leaves = sorted([kv for kv in out.items() if kv[0][-1][0] == "#"],
+                        key=lambda kv: -paths[kv[0][-1][1]]["value"])          # signed, largest first
+        subs = sorted([kv for kv in out.items() if kv[0][-1][0] != "#"], key=lambda kv: -kv[1])
+        return leaves[:1] + subs + leaves[1:]
 
     def dfs(prefix, depth):
         ys = []
@@ -143,12 +153,12 @@ def _layout(paths):
 
 
 def pathway_tree(ax, paths, xcols, ytop, ybot, box_left, box_width, target, total=None, node_fs=7.5, edge_fs=6.8,
-                 pct_fs=7, target_fs=8.5, box_pad=15.48):
+                 pct_fs=7, target_fs=8.5, box_pad=15.48, order="first", lw_cap=3.0):
     """Draw dominant pathways as a prefix tree in Heisenberg order, ending in the grey target box.
 
     ``paths``: list of ``dict(nodes=[tex, ...], steps=[tex, ...], value=fraction of c)`` in row order.
     ``xcols``: x centre of the nodes at each depth; ``ytop``/``ybot``: y of the first/last row (points)."""
-    rows, pos, edges = _layout(paths)
+    rows, pos, edges = _layout(paths, order)
     n = len(rows)
     dy = (ytop - ybot) / max(n - 1, 1)
     Y = lambda r: ytop - r * dy
@@ -175,7 +185,7 @@ def pathway_tree(ax, paths, xcols, ytop, ybot, box_left, box_width, target, tota
         l0, r0, h0 = ext[parent]
         l1, r1, h1 = ext[child]
         y0, y1 = Y(pos[parent][1]), Y(pos[child][1])
-        arrow(ax, r0 + h0 + 0.9, y0, l1 - 1.4, y1, lw_of(w))
+        arrow(ax, r0 + h0 + 0.9, y0, l1 - 1.4, y1, lw_of(w, lw_cap))
         ax.text((r0 + l1) / 2, (y0 + y1) / 2, lab, ha="center", va="center", fontsize=edge_fs, zorder=4,
                 bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
     for key, (c, r, k) in pos.items():
@@ -185,7 +195,7 @@ def pathway_tree(ax, paths, xcols, ytop, ybot, box_left, box_width, target, tota
         l, rr, h = ext[key]
         y = Y(r)
         xs = rr + h + 1.1
-        arrow(ax, xs, y, box_left, y, lw_of(abs(v)), v < 0)
+        arrow(ax, xs, y, box_left, y, lw_of(abs(v), lw_cap), v < 0)
         ax.text((xs + box_left) / 2, y + 6.77, pct(v), ha="center", va="baseline", fontsize=pct_fs)
     return rows
 

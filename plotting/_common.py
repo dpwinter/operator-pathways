@@ -13,7 +13,12 @@ FIGURES.mkdir(exist_ok=True)
 STEP = {"X": "$X$", "Z": "$Z$", "XX": "$XX$", "YY": "$YY$", "ZZ": "$ZZ$", "D": "D"}
 
 
+UNROUNDED = "--unrounded" in sys.argv     # Dataset III figures from the unrounded couplings (as in the paper)
+
+
 def results(name):
+    if name == "dataset_III" and UNROUNDED:
+        name = "dataset_III_unrounded"
     path = ROOT / "results" / f"{name}.json"
     if not path.exists():
         raise SystemExit(f"{path} not found: run reproduce/{name}.py first")
